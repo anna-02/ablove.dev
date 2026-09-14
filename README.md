@@ -44,6 +44,9 @@ URL for everything, which is what lets a paper title query land on this site.
 - **Abstract**: add `abstract={...}` to the bib entry (single paragraph, no nested
   braces). It renders on the page and goes into the JSON-LD. Abstracts are the
   best snippet material there is — fill them in.
+- **Date**: `date={YYYY-MM-DD}` (e.g. the first day of the conference) gives the
+  JSON-LD a full `datePublished`. Without it the year is used, which Google's
+  Rich Results Test flags as a non-critical warning.
 - **Awards**: `award={...}` holds one or more awards separated by semicolons,
   e.g. `award={Distinguished Paper Award 🏆; Best Practical Paper Award, FOCI 2024 🏆}`.
   Each renders on its own line; the JSON-LD gets an array.

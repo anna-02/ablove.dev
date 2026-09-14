@@ -46,7 +46,10 @@ export function paperJsonLd(p) {
   const authors = (p.author || []).map((a) => {
     const name = [a.given, a.family].filter(Boolean).join(" ").replace(/\*/g, "");
     const person = { "@type": "Person", name };
-    if (name === SITE.name) person["@id"] = SITE.personId;
+    if (name === SITE.name) {
+      person["@id"] = SITE.personId;
+      person.url = `${SITE.origin}/`;
+    }
     return person;
   });
 
@@ -58,11 +61,15 @@ export function paperJsonLd(p) {
     name: p.title,
     url: p.url,
     mainEntityOfPage: p.url,
+    image: `${SITE.origin}/images/profile3.jpeg`,
     author: authors,
     inLanguage: "en",
   };
+  // Google wants a full ISO date. Use the bib's date={YYYY-MM-DD} when present,
+  // otherwise fall back to the year (valid schema.org, but Google warns on it).
   const year = yearOf(p);
-  if (year) ld.datePublished = String(year);
+  if (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) ld.datePublished = p.date;
+  else if (year) ld.datePublished = String(year);
   const venue = venueOf(p);
   if (venue) {
     // The proceedings this paper appears in.

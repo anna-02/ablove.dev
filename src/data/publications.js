@@ -17,7 +17,7 @@ export const yearOf = (item) => item?.issued?.["date-parts"]?.[0]?.[0] ?? 0;
 
 // Custom fields that shouldn't appear in the BibTeX shown to visitors.
 const EXCLUDE_FIELDS = [
-  "slides", "talk", "pdf", "slug", "abstract", "rate", "award",
+  "slides", "talk", "pdf", "slug", "abstract", "date", "rate", "award",
   "video", "code", "poster", "website", "artifact",
 ];
 
@@ -63,6 +63,7 @@ function extractExtrasFromBib(text) {
       rate: grab("rate"),
       slug: grab("slug"),
       abstract: grab("abstract"),
+      date: grab("date"),
       raw: raw.trim(),
     };
 
