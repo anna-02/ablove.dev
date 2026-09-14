@@ -15,7 +15,7 @@ const dist = resolve(root, 'dist')
 const indexPath = resolve(dist, 'index.html')
 const ORIGIN = 'https://www.ablove.dev'
 
-const { render, paperPages } = await import(resolve(root, 'dist-server/entry-server.js'))
+const { render, paperPages, extraPages } = await import(resolve(root, 'dist-server/entry-server.js'))
 
 const template = await readFile(indexPath, 'utf8')
 const ROOT_MARKER = '<div id="root"></div>'
@@ -49,6 +49,14 @@ for (const p of papers) {
   await writeFile(resolve(dir, 'index.html'), page(p.head, render(p.path)))
 }
 
+// ---- Other standalone pages (e.g. /updates/) --------------------------------
+const extras = extraPages()
+for (const e of extras) {
+  const dir = resolve(dist, `.${e.path}`)
+  await mkdir(dir, { recursive: true })
+  await writeFile(resolve(dir, 'index.html'), page(e.head, render(e.path)))
+}
+
 // ---- Sitemap ----------------------------------------------------------------
 // Last commit date (YYYY-MM-DD) touching any of the given repo-relative paths.
 // Falls back to today when git is unavailable (e.g. a shallow clone that
@@ -71,6 +79,10 @@ const exists = (p) => stat(p).then(() => true, () => false)
 
 const bibPath = 'src/data/publications.bib'
 const entries = [{ loc: `${ORIGIN}/`, lastmod: gitDate('src', 'index.html') }]
+
+for (const e of extras) {
+  entries.push({ loc: `${ORIGIN}${e.path}`, lastmod: gitDate(...e.sources) })
+}
 
 for (const p of papers) {
   const sources = [bibPath, 'src/components/PaperPage.jsx']

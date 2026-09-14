@@ -60,6 +60,19 @@ Only standard BibTeX fields appear in the citation shown to visitors. All custom
 fields (`slug`, `abstract`, `pdf`, `slides`, `talk`, `award`, `rate`, `video`, `code`,
 `poster`, `website`, `artifact`) are stripped, so a copied entry is clean.
 
+## Updates
+
+The list lives in `src/data/updates.js`. Each entry has a display `date`, a
+`sortDate` (ISO, used for ordering and year grouping), and `text` as HTML.
+
+- The homepage shows the five most recent via `<Updates limit={5} />` in
+  `App.jsx`, followed by an "All updates" link when there are more.
+- `/updates/` is a real page (`src/components/UpdatesPage.jsx`) listing every
+  entry as one list, newest first. It's prerendered, has its own `<head>` from `src/seo.js`,
+  and is in the sitemap; its `lastmod` follows the git history of the data file.
+- When an update mentions a paper, link the title to `/papers/<slug>/` (no
+  `target="_blank"`) so search engines see that page as the authority for it.
+
 ## Deploying
 
 Push to `main`. The GitHub Actions workflow in `.github/workflows/deploy.yaml`

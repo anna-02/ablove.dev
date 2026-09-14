@@ -90,6 +90,41 @@ export function paperJsonLd(p) {
   return ld;
 }
 
+/** <head> block for the /updates/ page. */
+export function updatesHead(path, count) {
+  const url = `${SITE.origin}${path}`;
+  const title = `Updates — ${SITE.name}`;
+  const desc = `News from ${SITE.name}: paper acceptances, talks, awards, and events, newest first. ${count} updates since 2024.`;
+  const image = `${SITE.origin}/images/profile3.jpeg`;
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${url}#page`,
+    name: title,
+    url,
+    description: desc,
+    isPartOf: { "@type": "WebSite", name: SITE.name, url: `${SITE.origin}/` },
+    about: { "@id": SITE.personId },
+  };
+  const json = JSON.stringify(ld, null, 2).replace(/</g, "\\u003c");
+  return [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(desc)}" />`,
+    `<link rel="canonical" href="${esc(url)}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${esc(SITE.name)}" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(desc)}" />`,
+    `<meta property="og:url" content="${esc(url)}" />`,
+    `<meta property="og:image" content="${esc(image)}" />`,
+    `<meta name="twitter:card" content="summary" />`,
+    `<meta name="twitter:title" content="${esc(title)}" />`,
+    `<meta name="twitter:description" content="${esc(desc)}" />`,
+    `<meta name="twitter:image" content="${esc(image)}" />`,
+    `<script type="application/ld+json">\n${json}\n</script>`,
+  ].join("\n    ");
+}
+
 /** Full replacement for the homepage's SEO block in index.html. */
 export function paperHead(p) {
   const title = `${p.title} — ${SITE.name}`;

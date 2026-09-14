@@ -3,7 +3,8 @@ import { renderToString } from 'react-dom/server'
 import Root from './Root.jsx'
 import { resolveRoute } from './routes.js'
 import { items } from './data/publications.js'
-import { paperHead } from './seo.js'
+import { sortedUpdates, UPDATES_PATH } from './data/updates.js'
+import { paperHead, updatesHead } from './seo.js'
 
 /** Render the page at `pathname` ("/" or "/papers/<slug>/") to an HTML string. */
 export function render(pathname = '/') {
@@ -16,6 +17,18 @@ export function render(pathname = '/') {
       <Root route={route} />
     </React.StrictMode>
   )
+}
+
+/** Standalone pages other than papers: [{ path, head, sources }]. `sources` are
+ *  repo-relative files whose git history sets the sitemap lastmod. */
+export function extraPages() {
+  return [
+    {
+      path: UPDATES_PATH,
+      head: updatesHead(UPDATES_PATH, sortedUpdates.length),
+      sources: ['src/data/updates.js', 'src/components/UpdatesPage.jsx'],
+    },
+  ]
 }
 
 /** Everything the prerender step needs to emit one file per paper. */

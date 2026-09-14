@@ -121,7 +121,7 @@ export default function App() {
                 I’ve been interested in how big tech can aid Internet accessibility and transparency.              </p>
             </section>
 
-            <Updates/>
+            <Updates limit={5} />
             <Publications />
 
             {/* <Articles/> */}
