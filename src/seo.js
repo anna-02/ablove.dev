@@ -1,6 +1,6 @@
 // Builds the <head> SEO block for a paper page. Runs only under Node during
 // the build (imported by entry-server.jsx); nothing here touches the DOM.
-import { SITE, yearOf, venueOf, authorNames } from "./data/publications";
+import { SITE, yearOf, venueOf, authorNames, awardsPlain } from "./data/publications";
 
 const esc = (s) =>
   String(s ?? "")
@@ -27,7 +27,8 @@ export function paperDescription(p) {
   const sentences = [
     where ? `${p.title}, ${article} ${where} paper by ${byline}.` : `${p.title}, by ${byline}.`,
   ];
-  if (p.award) sentences.push(`${p.award.replace(/\s*🏆\s*/g, "").trim()}.`);
+  const awards = awardsPlain(p);
+  if (awards.length) sentences.push(`${awards.join(" and ")}.`);
   const extras = ["PDF", p.slides && "slides", p.talk && "talk", "BibTeX"].filter(Boolean);
   sentences.push(`${extras.slice(0, -1).join(", ")}, and ${extras.at(-1)}.`);
 
@@ -77,7 +78,8 @@ export function paperJsonLd(p) {
       contentUrl: u.startsWith("http") ? u : `${SITE.origin}${u}`,
     }));
   }
-  if (p.award) ld.award = p.award.replace(/\s*🏆\s*/g, "").trim();
+  const awards = awardsPlain(p);
+  if (awards.length) ld.award = awards.length === 1 ? awards[0] : awards;
   return ld;
 }
 

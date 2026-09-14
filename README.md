@@ -44,6 +44,9 @@ URL for everything, which is what lets a paper title query land on this site.
 - **Abstract**: add `abstract={...}` to the bib entry (single paragraph, no nested
   braces). It renders on the page and goes into the JSON-LD. Abstracts are the
   best snippet material there is — fill them in.
+- **Awards**: `award={...}` holds one or more awards separated by semicolons,
+  e.g. `award={Distinguished Paper Award 🏆; Best Practical Paper Award, FOCI 2024 🏆}`.
+  Each renders on its own line; the JSON-LD gets an array.
 - Local paths like `pdf={assets/x.pdf}` are made root-absolute so they resolve
   from `/papers/<slug>/` as well as from `/`.
 - Routing is `src/routes.js`, rendering is `src/components/PaperPage.jsx`, the

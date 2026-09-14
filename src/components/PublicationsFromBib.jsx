@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { items, bibMap, stripFields, yearOf, authorName, venueOf } from "../data/publications";
+import { items, bibMap, stripFields, yearOf, authorName, venueOf, awardsOf } from "../data/publications";
 
 export function LinksBar({ item }) {
   const links = [];
@@ -66,7 +66,7 @@ export default function PublicationsFromBib() {
         {items.map((p) => {
           const venue = venueOf(p);
           const year = yearOf(p) || "";
-          const award = p.award;
+          const awards = awardsOf(p);
           const rate = p.rate;
 
           return (
@@ -98,7 +98,9 @@ export default function PublicationsFromBib() {
                   </>
                 )}
               </div>
-              <div>{award ? `${award}` : null}</div>
+              {awards.map((a) => (
+                <div key={a}>{a}</div>
+              ))}
 
               <LinksBar item={p} />
 

@@ -3,7 +3,7 @@
 // hydrated in the browser by src/main.jsx.
 import React from "react";
 import { ArrowLeft } from "lucide-react";
-import { bibMap, stripFields, yearOf, venueOf, SITE } from "../data/publications";
+import { bibMap, stripFields, yearOf, venueOf, awardsOf, SITE } from "../data/publications";
 import { LinksBar, Authors } from "./PublicationsFromBib";
 
 export default function PaperPage({ paper }) {
@@ -39,7 +39,9 @@ export default function PaperPage({ paper }) {
                 </>
               )}
             </p>
-            {paper.award && <p className="mt-2 font-semibold">{paper.award}</p>}
+            {awardsOf(paper).map((a) => (
+              <p key={a} className="mt-2 font-semibold">{a}</p>
+            ))}
             <div className="mt-4">
               <LinksBar item={paper} />
             </div>

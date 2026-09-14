@@ -130,6 +130,19 @@ export function authorNames(p) {
   return (p.author || []).map((a) => authorName(a).replace(/\*/g, ""));
 }
 
+/** `award={A 🏆; B 🏆}` → ["A 🏆", "B 🏆"]. A single award is a one-item list. */
+export function awardsOf(p) {
+  return (p.award || "")
+    .split(";")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** Same list without the trophy emoji, for meta tags and JSON-LD. */
+export function awardsPlain(p) {
+  return awardsOf(p).map((a) => a.replace(/\s*🏆\s*/g, " ").trim());
+}
+
 export function venueOf(p) {
   return p["container-title"] || p.publisher || "";
 }

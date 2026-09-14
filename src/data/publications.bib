@@ -8,8 +8,9 @@
   url={https://www.usenix.org/system/files/usenixsecurity24-ablove.pdf},
   slides={assets/usenix-cuba-2024-slides.pdf},
   talk={https://www.youtube.com/watch?v=LsCtJx5T1nw},
-  award={Distinguished Paper Award Winner 🏆},
-  rate={417/2276 (18.32%)}
+  award={Distinguished Paper Award Winner, USENIX 2024 🏆; Best Practical Paper Award, FOCI 2026 🏆},
+  rate={417/2276 (18.32%)},
+  abstract={We present one of the first in-depth and systematic enduser centered investigations into the effects of sanctions on geoblocking, specifically in the case of Cuba. We conduct network measurements on the Tranco Top 10K domains and complement our findings with a small-scale user study with a questionnaire. We identify 546 domains subject to geoblocking across all layers of the network stack, ranging from DNS failures to HTTP(S) response pages with a variety of status codes. Through this work, we discover a lack of user-facing transparency; we find 88% of geoblocked domains do not serve informative notice of why they are blocked. Further, we highlight a lack of measurement-level transparency, even among HTTP(S) blockpage responses. Notably, we identify 32 instances of blockpage responses served with 200 OK status codes, despite not returning the requested content. Finally, we note the inefficacy of current improvement strategies and make recommendations to both service providers and policymakers to reduce Internet fragmentation.}
 }
 
 @inproceedings{xue-ablove-2024-bridging-barriers,
@@ -21,7 +22,8 @@
   pdf={assets/bridging-barriers.pdf},
   slides={assets/survey-usenix24-slides.pdf},
   url={https://www.usenix.org/system/files/usenixsecurity24-xue-bridging.pdf},
-  rate={417/2276 (18.32%)}
+  rate={417/2276 (18.32%)},
+  abstract={The ecosystem of censorship circumvention tools (CTs) remains one of the most opaque and least understood, overshadowed by the precarious legal status around their usage and operation, and the risks facing those directly involved. Used by hundreds of millions of users across the most restricted networks, these tools circulate not through advertisements but word-of-mouth, distributed not through appstores but underground networks, and adopted not out of trust but from the sheer necessity for information access. This paper aims to elucidate the dynamics and challenges of the CT ecosystem, and the needs and priorities of its stakeholders. We perform the first multi-perspective study, surveying 12 leading CT providers that service upwards of 100 million users, combined with experiences from CT users in Russia and China. Beyond the commonly cited technical challenges and disruptions from censors, our study also highlights funding constraints, usability issues, misconceptions, and misbehaving players, all of which similarly plague the CT ecosystem. Having the unique opportunity to survey these at-risk CT stakeholders, we outline key future priorities for those involved. We hope our work encourages further research to advance our understanding of this complex and uniquely challenged ecosystem.}
 }
 
 @inproceedings{xue-2022-tspu,
@@ -49,7 +51,8 @@
   pdf={assets/geedge-usenix26.pdf},
   slides={assets/geedge-usenix26-slides.pdf},
   url={https://www.usenix.org/system/files/usenixsecurity26-ablove.pdf},
-  rate={196/1569 (12.5%) (Cycle 2)}
+  rate={196/1569 (12.5%) (Cycle 2)},
+  abstract={In September 2025, over 100K internal documents (including code, communications, etc.) from Geedge Networks, a Chinese DPI company with ties to the Great Firewall of China, were leaked to the public. In this paper, we analyze the source code from this leak, focusing on Geedge Networks’ flagship product, the Tiangou Secure Gateway (TSG) firewall. Working across multiple repositories, we successfully build and run a local copy of TSG—revealing key aspects of its architecture, including the protocols it is capable of parsing and the format of blocking rules used to censor sites, proxies, and other resources. Finally, we extract several fingerprints from TSG, including custom random number generators and parsing idiosyncrasies that allow us to identify its use and similar deployments in the Great Firewall of China. This is the first time that the source code of a commercial DPI has been leaked, and our work is the first code analysis of a core firewall component used in national censorship infrastructure. This unprecedented investigation offers insights that can assist circumvention developers and Internet security researchers in further understanding the capabilities and limitations of modern censorship technology.}
 }
 
 
@@ -61,7 +64,8 @@
   pdf={assets/gtrends.pdf},
   slides={assets/cenalert-slides.pdf},
   year={2026},
-  rate={135/1070 (12.6%)}
+  rate={135/1070 (12.6%)},
+  abstract={The commoditization of deep packet inspection technology has eased the deployment of Internet censorship, even in countries typically considered open. While the Internet freedom community has been vital to increasing transparency, its coverage relies heavily on NGOs and activists, whose ability to relay user reports of censorship is increasingly threatened by mounting risks, anti-NGO legislation, and foreign funding cuts. To bridge this widening gap, we examine whether other data sources can be repurposed to amplify user voices and rally censorship investigation. We leverage Google Trends data to build CenAlert, a user-driven alert system that detects spikes in search interest for circumvention tools. Each spike is scored with an impact factor quantifying increases in circumvention tool demand and enabling prioritization of response efforts. We demonstrate the effectiveness and practicality of CenAlert across 76 censoring countries over 14 years. Of 269 selected spikes, 191 are explainable, including 153 as censorship events. Notably, 68 spikes correspond to censorship events not previously reported by the community. To facilitate integration with observatories, CenAlert is open-source and provides a dashboard, API, and Slack webhook for notification, visualization, and analysis of potential censorship events. Ultimately, CenAlert offers a novel solution to long-standing challenges faced by the Internet freedom community.}
 }
 
 @inproceedings{ablove-2026-llm-filtering,
@@ -73,6 +77,7 @@
   pdf={assets/cn-llms-ndss26.pdf},
   slides={assets/ndss-llm-censorship-slides.pdf},
   talk={https://www.youtube.com/watch?v=x-XlGWOa0yU},
-  rate={265/1481 (17.9%)}
+  rate={265/1481 (17.9%)},
+  abstract={From network-level censorship by the Great Firewall to platform-specific mechanisms implemented by third-party services like TOM-Skype and WeChat, Internet censorship in China has continually evolved in response to new technologies. In the current era of AI, emerging tools like Large Language Models (LLMs) are no exception. Yet, ensuring compliance with China’s strict, legally mandated censorship standards presents a unique and complex challenge for service providers. While current research on content moderation in LLMs is primarily focused on alignment techniques, their lack of reliability prevents sufficient compliance with strictly enforced information controls. In this work, we present the first study of overt blocking embedded in Chinese LLM services. We leverage information leaks in the communication between the server and client during active chat sessions and aim to extract where blocking decisions are embedded within the LLM services’ workflow. We observe a persistent reliance on traditional, dated blocking strategies in prominent services: Baidu-Chat, DeepSeek, Doubao, Kimi, and Qwen. We find blocking placements during the input, output, and search phases, with the latter two leaking varying amounts of censored information to client machines, including near-complete responses and search references not rendered in the browser. Seeing the need to balance competition on the global stage with homegrown censorship restrictions, we observe in real time the concessions made by service providers hosting models at war with themselves. Through this work, we emphasize the importance of a more holistic threat model of LLM content accessibility, integrating live deployments to study access as it pertains to real world usage, especially in heavily censored regions.}
 }
 
