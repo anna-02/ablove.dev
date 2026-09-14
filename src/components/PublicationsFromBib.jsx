@@ -1,89 +1,7 @@
 import React, { useState } from "react";
-import Cite from "citation-js";
-// Inlined at build time so publications render during prerendering, not just
-// in the browser. scripts/prerender.mjs also copies this file into dist/ so
-// /publications.bib stays downloadable.
-import bibText from "../data/publications.bib?raw";
+import { items, bibMap, stripFields, yearOf, authorName, venueOf } from "../data/publications";
 
-const yearOf = (item) => item?.issued?.["date-parts"]?.[0]?.[0] ?? 0;
-const localfields = ["talk=", "slides=", "pdf="];
-const lfields = "talk= slides= pdf="
-
-const EXCLUDE_FIELDS = ["slides", "talk", "pdf"];
-
-function stripFields(raw) {
-  const EX = new Set(EXCLUDE_FIELDS.map(f => f.toLowerCase()));
-  return raw
-    .split("\n")
-    .filter(line => {
-      const m = line.match(/^\s*([a-zA-Z_][a-zA-Z0-9_-]*)\s*=/);
-      return !m || !EX.has(m[1].toLowerCase());
-    })
-    .join("\n");
-}
-
-
-/** Very small BibTeX field extractor for custom fields (per entry) */
-function extractExtrasFromBib(bibText) {
-  // Build map: key -> { talk, slides, video, code, poster, pdf, website }
-  const map = {};
-  // Split entries optimistically (handles most common BibTeX)
-  const entries = bibText.split(/(?=@[a-zA-Z]+\s*\{)/g).filter(Boolean);
-
-  for (const raw of entries) {
-    // capture key between @type{KEY,
-    const keyMatch = raw.match(/^@\w+\s*\{\s*([^,\s]+)\s*,/s);
-    if (!keyMatch) continue;
-    const key = keyMatch[1].trim();
-
-    // Helper to find field= {value} or "value"
-    const grab = (field) => {
-      const r = new RegExp(
-        `${field}\\s*=\\s*(\\{([^}]*)\\}|\\"([^"]*)\\")`,
-        "i"
-      );
-      const m = raw.match(r);
-      return m ? (m[2] ?? m[3] ?? "").trim() : "";
-    };
-
-    const extras = {
-      talk: grab("talk"),
-      slides: grab("slides"),
-      video: grab("video"),
-      code: grab("code"),
-      artifact: grab("artifact"),
-      poster: grab("poster"),
-      pdf: grab("pdf"),
-      website: grab("website"),
-      award: grab("award"),
-      rate: grab("rate"),
-      raw: raw
-    };
-
-    // Normalize empties to undefined
-    for (const k of Object.keys(extras)) if (!extras[k]) delete extras[k];
-
-    if (Object.keys(extras).length) map[key] = extras;
-  }
-  return map;
-}
-
-
-function formatBibtex(raw) {
-  return raw
-    .split("\n")
-    .map((line) => {
-      const eq = line.indexOf("=");
-      if (eq === -1) return line;
-      const keyPart = line.slice(0, eq + 1);
-      const valuePart = line.slice(eq + 1).trimStart();
-      const indent = " ".repeat(keyPart.length + 1);
-      return keyPart + " " + valuePart.replace(/\n/g, "\n" + indent);
-    })
-    .join("\n");
-}
-
-function LinksBar({ item }) {
+export function LinksBar({ item }) {
   const links = [];
   const pdf =
     item.pdf ||
@@ -119,15 +37,22 @@ function LinksBar({ item }) {
       ))}
     </div>
   );
-
 }
 
-/** Parsed once at module load — identical on the server and in the browser. */
-const bibMap = extractExtrasFromBib(bibText);
-const items = new Cite(bibText)
-  .format("data", { format: "object" })
-  .map((p) => ({ ...p, ...(bibMap[p.id || ""] || {}) }))
-  .sort((a, b) => yearOf(b) - yearOf(a));
+/** Author list with Anna's name emphasized; shared with the paper page. */
+export function Authors({ item }) {
+  return (item.author || [])
+    .map((a) => {
+      const full = authorName(a);
+      if (full === "Anna Ablove" || full === "Anna Ablove*") return <strong key={full}>{full}</strong>;
+      return full;
+    })
+    .reduce((acc, cur, i) => {
+      if (i > 0) acc.push(", ");
+      acc.push(cur);
+      return acc;
+    }, []);
+}
 
 export default function PublicationsFromBib() {
   const [openBib, setOpenBib] = useState(null);
@@ -139,76 +64,47 @@ export default function PublicationsFromBib() {
       </h2>
       <ul className="space-y-6">
         {items.map((p) => {
-          const authors = p.author
-            ?.map((a) => {
-              const full = [a.given, a.family].filter(Boolean).join(" ");
-              if (full ==="Anna Ablove" || full === "Anna Ablove*") return <strong key={full}>{full}</strong>;
-              return full;
-            //   return (full === "Anna Ablove" || "Anna Ablove*") ? <strong key={full}>{full}</strong> : full;
-            })
-            .reduce((acc, cur, i) => {
-              if (i > 0) acc.push(", ");
-              acc.push(cur);
-              return acc;
-            }, []);
-
-          const venue = p["container-title"];
+          const venue = venueOf(p);
           const year = yearOf(p) || "";
-          const pdf = p.pdf;
           const award = p.award;
           const rate = p.rate;
 
           return (
             <li key={p.id || `${p.title}-${year}`}>
-              <div className="text-md font-bold flex items-center gap-3">
-                {pdf ? (
-                  <a
-                    href={pdf.startsWith("http") ? pdf : `/${pdf}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tlink underline underline-offset-4"
-                  >
+              <div className="flex items-center gap-3">
+                {/* A real heading so search engines treat the title as the item's subject. */}
+                <h3 className="text-md font-bold">
+                  <a href={p.path} className="tlink underline underline-offset-4">
                     {p.title}
                   </a>
-                ) : (
-                  p.title
-                )}
-                {/* BibTeX button */}
+                </h3>
                 <button
                   onClick={() => setOpenBib(openBib === p.id ? null : p.id)}
                   className="text-sm px-2 py-1 border border-zinc-400 rounded hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800"
                 >
                   BibTeX
                 </button>
-
               </div>
 
-              {/* <div className="text-md text-zinc-600">
-                {authors}
-                {venue ? <> — <em>{venue}</em></> : null}
-                {year ? `, ${year}` : null}
-              </div> */}
               <div className="text-md text-zinc-600">
-                {authors}
+                <Authors item={p} />
                 <br />
-                {venue && <><em>{venue}</em></>}
-                {year && `, ${year}`} {rate && (
-                                                <>
-                                                    {" — "}
-                                                    <em>{rate}</em>
-                                                </>
-                                                )}
-                </div>
+                {venue && <em>{venue}</em>}
+                {year && `, ${year}`}
+                {rate && (
+                  <>
+                    {" — "}
+                    <em>{rate}</em>
+                  </>
+                )}
+              </div>
               <div>{award ? `${award}` : null}</div>
 
               <LinksBar item={p} />
 
-              {/* Collapsible BibTeX */}
-
               {openBib === p.id && (
                 <pre className="mt-2 p-2 bg-zinc-100 dark:bg-zinc-900 text-sm text-white overflow-x-auto whitespace-pre-wrap break-words rounded">
-                  {/* {bibMap[p.id]?.raw || "No BibTeX found"} */}
-                    {stripFields(bibMap[openBib]?.raw || "")}
+                  {stripFields(bibMap[openBib]?.raw || "")}
                 </pre>
               )}
             </li>

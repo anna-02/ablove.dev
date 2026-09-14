@@ -21,12 +21,38 @@ The build runs three stages:
 
 1. `vite build` — normal client bundle into `dist/`
 2. `vite build --ssr src/entry-server.jsx` — server bundle into `dist-server/`
-3. `node scripts/prerender.mjs` — renders the app to HTML, injects it into
-   `dist/index.html`, copies that to `dist/404.html`, and deletes `dist-server/`
+3. `node scripts/prerender.mjs` — renders the homepage into `dist/index.html`
+   (copied to `dist/404.html`), emits one page per publication at
+   `dist/papers/<slug>/index.html`, writes `dist/sitemap.xml`, and deletes
+   `dist-server/`
 
 Stage 3 exists so crawlers that don't run JavaScript still see the page content.
-It fails the build if the render comes back empty or the `<div id="root">` marker
-is missing, so a silent regression can't ship an empty page.
+It fails the build if the render comes back empty, the `<div id="root">` marker
+is missing, or the `<!-- seo:start -->` … `<!-- seo:end -->` block in
+`index.html` can't be found, so a silent regression can't ship an empty page.
+
+## Paper pages
+
+Every entry in `publications.bib` becomes a real page at `/papers/<slug>/` with
+the title in `<title>` and `<h1>`, the author list, venue, award, links, BibTeX,
+and an optional abstract. Search engines get one URL per paper instead of one
+URL for everything, which is what lets a paper title query land on this site.
+
+- **Slug**: the `slug={...}` field in the bib entry. If omitted it's derived from
+  the title. Slugs are part of the public URL, so don't change one after it's
+  been indexed; the build fails on a duplicate.
+- **Abstract**: add `abstract={...}` to the bib entry (single paragraph, no nested
+  braces). It renders on the page and goes into the JSON-LD. Abstracts are the
+  best snippet material there is — fill them in.
+- Local paths like `pdf={assets/x.pdf}` are made root-absolute so they resolve
+  from `/papers/<slug>/` as well as from `/`.
+- Routing is `src/routes.js`, rendering is `src/components/PaperPage.jsx`, the
+  `<head>` block is built by `src/seo.js`. The homepage list links each title to
+  its page; the PDF stays in the links row.
+
+Only standard BibTeX fields appear in the citation shown to visitors. All custom
+fields (`slug`, `abstract`, `pdf`, `slides`, `talk`, `award`, `rate`, `video`, `code`,
+`poster`, `website`, `artifact`) are stripped, so a copied entry is clean.
 
 ## Deploying
 
@@ -103,11 +129,23 @@ pair are currently identical to each other.
 
 Allows everything and points to the sitemap. Rarely needs changes.
 
-### `public/sitemap.xml`
+### `sitemap.xml` (generated)
 
-Lists the homepage plus each paper PDF and the CV. **When you add a paper, add
-its PDF here too** — PDFs get indexed on their own and can rank independently.
-Also bump `<lastmod>` on the homepage entry when content changes meaningfully.
+Not hand-edited. `scripts/prerender.mjs` writes `dist/sitemap.xml` on every
+build: the homepage, each `/papers/<slug>/` page, each paper PDF, and the CV.
+`<lastmod>` comes from the last git commit touching the relevant files, so it
+stays accurate without anyone remembering to bump it. The deploy workflow checks
+out full history (`fetch-depth: 0`) so those dates are real; on a shallow clone
+they fall back to the build date.
+
+### Paper page `<head>`
+
+Built per page by `src/seo.js` and swapped in for the homepage block between
+the `<!-- seo:start -->` and `<!-- seo:end -->` comments in `index.html`. Each
+paper gets its own title, description, canonical URL, Open Graph and Twitter
+tags, Highwire `citation_*` meta tags (what Google Scholar reads), and a
+`schema.org/ScholarlyArticle` JSON-LD block whose author entry for Anna points at
+the homepage's `#person` id.
 
 ### Verifying
 

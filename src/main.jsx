@@ -1,12 +1,14 @@
 import React from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
+import Root from './Root.jsx'
+import { resolveRoute } from './routes.js'
 
 const container = document.getElementById('root')
+const route = resolveRoute(window.location.pathname)
 const app = (
   <React.StrictMode>
-    <App />
+    <Root route={route} />
   </React.StrictMode>
 )
 
